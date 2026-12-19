@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087e78">
+  <title>Mariscou — Mariscos direto de quem vende</title>
+  <style>
+    :root {
+      --green:#087e78; --green-dark:#075e59; --green-light:#e7f5f2;
+      --ink:#18312f; --muted:#687b78; --line:#e1eae7; --bg:#f6f9f8;
+      --white:#fff; --orange:#e99a42; --red:#c94b4b; --shadow:0 12px 35px rgba(18,57,52,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    a{color:inherit}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav{max-width:1180px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:22px}
+    .brand{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;font-weight:850;font-size:1.35rem;color:var(--green);letter-spacing:-.7px}
+    .brand-mark{width:36px;height:36px;border-radius:12px;background:var(--green);color:white;display:grid;place-items:center;font-size:19px}
+    .navlinks{display:flex;align-items:center;gap:7px;margin-left:auto}
+    .navlinks button{border:0;background:transparent;color:var(--muted);padding:10px 12px;border-radius:10px;font-weight:650}
+    .navlinks button:hover,.navlinks button.active{background:var(--green-light);color:var(--green-dark)}
+    .nav-user{display:flex;align-items:center;gap:9px}
+    .container{max-width:1180px;margin:0 auto;padding:30px 22px 70px}
+    .hero{background:linear-gradient(120deg,#075e59,#0b9389);border-radius:26px;color:#fff;padding:42px;display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:24px;overflow:hidden;position:relative}
+    .hero:after{content:"";position:absolute;width:300px;height:300px;border:1px solid rgba(255,255,255,.18);border-radius:50%;right:7%;top:-120px;box-shadow:0 0 0 35px rgba(255,255,255,.04),0 0 0 70px rgba(255,255,255,.03)}
+    .hero h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.05;letter-spacing:-1.8px;margin:10px 0 15px;max-width:650px}
+    .hero p{color:#d8f1ed;max-width:580px;line-height:1.65;margin:0 0 24px}
+    .hero-art{font-size:clamp(6rem,14vw,10rem);text-align:center;filter:drop-shadow(0 16px 15px rgba(0,0,0,.18));z-index:1}
+    .eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:.72rem;font-weight:800;color:#b9e7df}
+    .btn{border:0;border-radius:11px;padding:11px 16px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:var(--green-dark)}
+    .btn-white{background:white;color:var(--green-dark)}
+    .btn-outline{background:white;color:var(--green);border:1px solid #b9d8d2}
+    .btn-soft{background:var(--green-light);color:var(--green-dark)}
+    .btn-danger{background:#fff0f0;color:var(--red)}
+    .btn-small{padding:8px 11px;font-size:.86rem;border-radius:9px}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:34px 0 18px}
+    h2{font-size:1.55rem;letter-spacing:-.6px;margin:0}
+    h3{margin:0 0 8px;font-size:1.08rem}
+    .muted{color:var(--muted)}.small{font-size:.86rem}.tiny{font-size:.76rem}
+    .filters{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;margin:22px 0}
+    .field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+    .field label{font-size:.88rem;font-weight:700;color:#36514d}
+    .control{width:100%;border:1px solid #d8e4e0;background:#fff;border-radius:11px;padding:12px 13px;color:var(--ink);outline:none}
+    .control:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(8,126,120,.1)}
+    textarea.control{min-height:90px;resize:vertical}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .product-card,.panel,.seller-card{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 16px rgba(18,57,52,.035)}
+    .product-card{overflow:hidden;transition:.18s}.product-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+    .product-photo{height:190px;background:linear-gradient(135deg,#d8eee8,#eef6e9);display:grid;place-items:center;font-size:5.3rem;cursor:pointer;position:relative}
+    .photo-label{position:absolute;left:13px;top:13px;background:rgba(255,255,255,.9);padding:5px 9px;border-radius:30px;font-size:.72rem;font-weight:800;color:var(--green-dark)}
+    .product-info{padding:16px}
+    .product-info h3{cursor:pointer}.product-info h3:hover{color:var(--green)}
+    .price{font-size:1.35rem;font-weight:850;color:var(--green-dark);letter-spacing:-.5px}
+    .seller-line{font-size:.82rem;color:var(--muted);margin:8px 0 13px}
+    .card-actions{display:flex;gap:8px}.card-actions .btn{flex:1}
+    .rating{color:#d88b25;font-weight:750;font-size:.88rem}
+    .panel{padding:22px;margin-bottom:18px}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .stat{background:#f3f8f6;border:1px solid var(--line);border-radius:14px;padding:16px}
+    .stat strong{font-size:1.6rem;display:block;color:var(--green-dark)}
+    .stat span{font-size:.82rem;color:var(--muted)}
+    .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+    .tabs button{border:1px solid var(--line);background:white;padding:9px 13px;border-radius:9px;color:var(--muted);font-weight:700}
+    .tabs button.active{background:var(--green-light);color:var(--green-dark);border-color:#b8d9d2}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:600px}
+    th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:middle}
+    th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.6px}
+    .pill{display:inline-flex;border-radius:30px;padding:5px 9px;font-size:.75rem;font-weight:800;background:#edf3f1;color:#526762}
+    .pill.pending{background:#fff4df;color:#98651c}.pill.confirmed{background:#e8f2ff;color:#315f9d}.pill.done{background:#e6f5eb;color:#287344}.pill.cancelled{background:#ffeded;color:#a63e3e}
+    .empty{padding:45px 20px;text-align:center;border:1px dashed #cbdcd6;border-radius:16px;color:var(--muted);background:#fbfdfc}
+    .empty .emoji{font-size:2.7rem;margin-bottom:10px}
+    .detail-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:26px}
+    .detail-photo{min-height:340px;border-radius:22px;background:linear-gradient(135deg,#d8eee8,#eef6e9);display:grid;place-items:center;font-size:9rem}
+    .detail-content{padding:8px 0}
+    .seller-card{padding:20px;display:flex;gap:15px;align-items:center}
+    .avatar{width:54px;height:54px;border-radius:17px;background:var(--green-light);color:var(--green-dark);display:grid;place-items:center;font-size:1.4rem;font-weight:850;flex-shrink:0}
+    .qty{display:flex;align-items:center;gap:12px}.qty button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;font-weight:900}
+    .cart-row{display:grid;grid-template-columns:1fr auto;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}
+    .cart-total{display:flex;justify-content:space-between;font-weight:850;font-size:1.1rem;padding:18px 0}
+    .auth-wrap{max-width:520px;margin:20px auto}
+    .auth-logo{text-align:center;margin-bottom:20px}
+    .radio-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .radio-card{border:1px solid var(--line);border-radius:13px;padding:16px;cursor:pointer;background:white}
+    .radio-card.selected{border:2px solid var(--green);background:#f1faf7}
+    .radio-card input{accent-color:var(--green)}
+    .notice{padding:13px 15px;background:#fff7e9;border:1px solid #f1dfbc;border-radius:11px;color:#795b2b;font-size:.85rem;line-height:1.5}
+    .success{padding:13px 15px;background:#eaf7ef;border:1px solid #cce8d4;border-radius:11px;color:#27643b}
+    .back{border:0;background:none;color:var(--green);font-weight:750;padding:0;margin-bottom:18px}
+    .footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:var(--muted);font-size:.83rem}
+    .hidden{display:none!important}
+    .mobile-menu{display:none}
+    .review{padding:14px 0;border-bottom:1px solid var(--line)}
+    .review:last-child{border:0}
+    .toast{position:fixed;right:20px;bottom:20px;background:#173d38;color:white;padding:13px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:50;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:30px}.filters{grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}.detail-layout{grid-template-columns:1fr}.detail-photo{min-height:260px}.three-col{grid-template-columns:1fr 1fr}}
+    @media(max-width:620px){.nav{padding:12px 15px;flex-wrap:wrap}.navlinks{order:3;width:100%;overflow:auto;margin:0}.navlinks button{white-space:nowrap;padding:8px 10px;font-size:.85rem}.nav-user{margin-left:auto}.container{padding:22px 15px 50px}.hero{grid-template-columns:1fr;padding:25px}.hero-art{display:none}.hero h1{font-size:2.2rem}.grid{grid-template-columns:1fr 1fr;gap:10px}.product-photo{height:135px;font-size:3.7rem}.product-info{padding:12px}.product-info h3{font-size:.94rem}.price{font-size:1.12rem}.card-actions{flex-direction:column}.filters{grid-template-columns:1fr 1fr}.two-col,.three-col{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.panel{padding:16px}.detail-photo{min-height:210px;font-size:6rem}.radio-cards{grid-template-columns:1fr}.cart-row{grid-template-columns:1fr}.nav-user .user-label{display:none}}
+    @media(max-width:390px){.grid{grid-template-columns:1fr}.product-photo{height:170px}.filters{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="nav">
+    <button class="brand" onclick="go('home')" aria-label="Ir para início"><span class="brand-mark">🐚</span> mariscou</button>
+    <div class="navlinks" id="navlinks">
+      <button data-nav="home" onclick="go('home')">Início</button>
+      <button data-nav="cart" onclick="go('cart')">Carrinho <span id="cart-count"></span></button>
+      <button data-nav="account" id="account-nav" class="hidden" onclick="go('account')">Minha conta</button>
+      <button data-nav="seller" id="seller-nav" class="hidden" onclick="go('seller')">Minha loja</button>
+    </div>
+    <div class="nav-user" id="nav-user">
+      <button class="btn btn-outline btn-small" onclick="go('login')">Entrar</button>
+      <button class="btn btn-primary btn-small" onclick="go('register')">Cadastrar</button>
+    </div>
+  </nav>
+</header>
+
+<main class="container" id="app"></main>
+<footer class="footer">Mariscou · Conectando clientes e vendedores de mariscos.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'mariscou_mvp_v1';
+const money = n => Number(n || 0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid = () => 'id_' + Math.random().toString(36).slice(2,10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const seed = {
+  users: [
+    {id:'seller_1',name:'Marisqueira Dona Lúcia',email:'lucia@mariscou.com',password:'123456',type:'vendedor',phone:'(75) 99999-1111',region:'Santo Amaro',storeName:'Mariscos da Lúcia',storeDescription:'Mariscos frescos, selecionados e preparados com cuidado.'},
+    {id:'seller_2',name:'Pesca e Maré',email:'mare@mariscou.com',password:'123456',type:'vendedor',phone:'(75) 99999-2222',region:'Saubara',storeName:'Pesca e Maré',storeDescription:'Produtos frescos da região de Saubara.'},
+    {id:'client_1',name:'Cliente Demonstração',email:'cliente@mariscou.com',password:'123456',type:'cliente',phone:'(75) 99999-3333',region:'Santo Amaro',address:'Centro, Santo Amaro - BA'}
+  ],
+  products: [
+    {id:'p1',sellerId:'seller_1',name:'Sururu',description:'Sururu fresco, limpo e selecionado. Ideal para moquecas e ensopados.',price:22,stock:18,unit:'kg',region:'Santo Amaro',emoji:'🦪',active:true},
+    {id:'p2',sellerId:'seller_2',name:'Sururu',description:'Sururu selecionado, vendido por quilo.',price:25,stock:12,unit:'kg',region:'Saubara',emoji:'🦪',active:true},
+    {id:'p3',sellerId:'seller_1',name:'Ostra',description:'Ostras frescas da região, acondicionadas para retirada.',price:30,stock:10,unit:'dúzia',region:'Santo Amaro',emoji:'🐚',active:true},
+    {id:'p4',sellerId:'seller_2',name:'Aratu',description:'Aratu fresco, ótimo para catado e receitas tradicionais.',price:35,stock:8,unit:'kg',region:'Saubara',emoji:'🦀',active:true},
+    {id:'p5',sellerId:'seller_1',name:'Lambreta',description:'Lambretas frescas, selecionadas.',price:28,stock:15,unit:'dúzia',region:'Santo Amaro',emoji:'🐚',active:true},
+    {id:'p6',sellerId:'seller_2',name:' siri',description:'Siri fresco da maré, vendido por unidade.',price:8,stock:20,unit:'unidade',region:'Saubara',emoji:'🦀',active:true}
+  ],
+  orders: [], reviews: [], cart: {}, session:null
+};
+let db = loadDB();
+let page = 'home', selectedProduct = null, selectedSeller = null, authType = 'cliente', sellerTab = 'products', accountTab='profile';
+
+function loadDB(){
+  try {
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return structuredClone(seed);
+    const parsed=JSON.parse(raw);
+    return {...structuredClone(seed),...parsed};
+  } catch(e){return structuredClone(seed)}
+}
+function saveDB(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}
+function currentUser(){return db.users.find(u=>u.id===db.session)||null}
+function sellerOf(id){return db.users.find(u=>u.id===id&&u.type==='vendedor')}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400)}
+function go(p, data=null){
+  page=p;
+  if(p==='product') selectedProduct=data;
+  if(p==='store') selectedSeller=data;
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function requireRole(type){
+  const u=currentUser();
+  if(!u){toast('Entre na sua conta para continuar.');go('login');return false}
+  if(u.type!==type){toast('Essa área não está disponível para seu tipo de conta.');go('home');return false}
+  return true;
+}
+function updateNav(){
+  const u=currentUser(), nav=document.getElementById('nav-user');
+  document.getElementById('account-nav').classList.toggle('hidden',!u||u.type!=='cliente');
+  document.getElementById('seller-nav').classList.toggle('hidden',!u||u.type!=='vendedor');
+  nav.innerHTML=u?`<span class="small muted user-label">Olá, ${esc(u.name.split(' ')[0])}</span><button class="btn btn-outline btn-small" onclick="logout()">Sair</button>`:
+    `<button class="btn btn-outline btn-small" onclick="go('login')">Entrar</button><button class="btn btn-primary btn-small" onclick="go('register')">Cadastrar</button>`;
+  const count=Object.values(db.cart||{}).reduce((a,b)=>a+Number(b),0);
+  document.getElementById('cart-count').textContent=count?`(${count})`:'';
+  document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page));
+}
+function render(){
+  updateNav();
+  const app=document.getElementById('app');
+  const pages={home:homePage,product:productPage,store:storePage,cart:cartPage,login:loginPage,register:registerPage,account:accountPage,seller:sellerPage};
+  app.innerHTML=(pages[page]||homePage)();
+  if(page==='home') attachHomeFilters();
+}
+function homePage(){
+  const products=db.products.filter(p=>p.active&&p.stock>0);
+  return `<section class="hero">
+    <div><div class="eyebrow">Do mangue para sua mesa</div><h1>Encontre mariscos frescos perto de você.</h1>
+    <p>Consulte produtos, compare preços e conheça vendedores da região. Faça seu pedido diretamente pelo Mariscou.</p>
+    <button class="btn btn-white" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">Explorar mariscos ↓</button></div>
+    <div class="hero-art">🦀</div>
+  </section>
+  <div class="section-head" id="catalogo"><div><div class="eyebrow" style="color:var(--green)">Vitrine</div><h2>Mariscos disponíveis</h2><div class="muted small">Cada anúncio pertence a um vendedor, mesmo quando o produto é igual.</div></div><span class="muted small">${products.length} anúncios</span></div>
+  <div class="filters">
+    <div class="search"><input class="control" id="search-input" placeholder="Buscar marisco ou vendedor..." oninput="filterProducts()"></div>
+    <select class="control" id="region-filter" onchange="filterProducts()"><option value="">Todas as regiões</option>${[...new Set(products.map(p=>p.region))].sort().map(r=>`<option>${esc(r)}</option>`).join('')}</select>
+    <select class="control" id="sort-filter" onchange="filterProducts()"><option value="featured">Ordenar por</option><option value="asc">Menor preço</option><option value="desc">Maior preço</option></select>
+  </div>
+  <div class="grid" id="product-grid">${productCards(products)}</div>`;
+}
+function productCards(products){
+  if(!products.length)return `<div class="empty" style="grid-column:1/-1"><div class="emoji">🦪</div><strong>Nenhum produto encontrado</strong><p>Tente mudar sua busca ou região.</p></div>`;
+  return products.map(p=>{const s=sellerOf(p.sellerId), reviews=db.reviews.filter(r=>r.productId===p.id), avg=reviews.length?reviews.reduce((a,r)=>a+r.rating,0)/reviews.length:null;
+    return `<article class="product-card"><div class="product-photo" onclick="go('product','${p.id}')"><span class="photo-label">${esc(p.region)}</span>${esc(p.emoji||'🦪')}</div>
+    <div class="product-info"><h3 onclick="go('product','${p.id}')">${esc(p.name.trim())}</h3><div class="price">${money(p.price)} <span class="small muted">/ ${esc(p.unit)}</span></div>
+    <div class="seller-line">Por <b>${esc(s?.storeName||s?.name||'Vendedor')}</b> · ${avg?`<span class="rating">★ ${avg.toFixed(1)}</span>`:'Sem avaliações'}</div>
+    <div class="card-actions"><button class="btn btn-outline btn-small" onclick="go('product','${p.id}')">Ver detalhes</button><button class="btn btn-primary btn-small" onclick="addToCart('${p.id}')">Adicionar</button></div></div></article>`;
+  }).join('');
+}
+function attachHomeFilters(){}
+function filterProducts(){
+  const q=(document.getElementById('search-input')?.value||'').toLowerCase();
+  const r=document.getElementById('region-filter')?.value||'', sort=document.getElementById('sort-filter')?.value||'featured';
+  let arr=db.products.filter(p=>p.active&&p.stock>0&&(!r||p.region===r)&&(`${p.name} ${sellerOf(p.sellerId)?.storeName||''} ${p.region}`).toLowerCase().includes(q));
+  if(sort==='asc')arr.sort((a,b)=>a.price-b.price);if(sort==='desc')arr.sort((a,b)=>b.price-a.price);
+  document.getElementById('product-grid').innerHTML=productCards(arr);
+}
+function productPage(){
+  const p=db.products.find(x=>x.id===selectedProduct);if(!p)return `<button class="back" onclick="go('home')">← Voltar</button><div class="empty">Produto não encontrado.</div>`;
+  const s=sellerOf(p.sellerId), reviews=db.reviews.filter(r=>r.productId===p.id), avg=reviews.length?reviews.reduce((a,r)=>a+r.rating,0)/reviews.length:null;
+  return `<button class="back" onclick="go('home')">← Voltar para a vitrine</button>
+  <div class="detail-layout"><div class="detail-photo">${esc(p.emoji||'🦪')}</div><div class="detail-content">
+  <div class="eyebrow" style="color:var(--green)">${esc(p.region)}</div><h1 style="font-size:2.2rem;margin:8px 0">${esc(p.name.trim())}</h1>
+  <div class="price" style="font-size:1.8rem">${money(p.price)} <span class="small muted">/ ${esc(p.unit)}</span></div>
+  <p class="muted" style="line-height:1.7">${esc(p.description)}</p>
+  <p><b>${p.stock}</b> ${esc(p.unit)} disponíveis</p>
+  <div class="seller-card" style="margin:20px 0;cursor:pointer" onclick="go('store','${s?.id}')"><div class="avatar">${esc((s?.storeName||'V').charAt(0).toUpperCase())}</div><div><b>${esc(s?.storeName||'Vendedor')}</b><div class="small muted">${esc(s?.region||p.region)} · Ver loja →</div><div class="small muted">${esc(s?.storeDescription||'')}</div></div></div>
+  <div class="qty" style="margin:18px 0"><button onclick="changeDetailQty(-1)">−</button><strong id="detail-qty">1</strong><button onclick="changeDetailQty(1,${p.stock})">+</button><span class="muted small">${esc(p.unit)}</span></div>
+  <button class="btn btn-primary" onclick="addToCart('${p.id}',Number(document.getElementById('detail-qty').textContent))">Adicionar ao carrinho · ${money(p.price)}</button>
+  <div class="small muted" style="margin-top:13px">O pedido será encaminhado ao vendedor. A forma de recebimento é escolhida na finalização.</div>
+  </div></div>
+  <section class="panel" style="margin-top:28px"><div class="panel-head"><div><h2>Avaliações do produto</h2><span class="muted small">${reviews.length} avaliação(ões)</span></div>${avg?`<span class="rating">★ ${avg.toFixed(1)} / 5</span>`:''}</div>
+  ${reviews.length?reviews.map(r=>`<div class="review"><b>${esc(r.clientName)}</b> <span class="rating">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><p class="muted small">${esc(r.comment)}</p></div>`).join(''):`<p class="muted">Este anúncio ainda não recebeu avaliações.</p>`}
+  ${reviewForm(p)}</section>`;
+}
+function changeDetailQty(delta,max=999){const el=document.getElementById('detail-qty');if(el)el.textContent=Math.max(1,Math.min(max,Number(el.textContent)+delta))}
+function reviewForm(p){
+  const u=currentUser(), eligible=u&&u.type==='cliente'&&db.orders.some(o=>o.clientId===u.id&&o.status==='concluido'&&o.items.some(i=>i.productId===p.id))&&!db.reviews.some(r=>r.productId===p.id&&r.clientId===u.id);
+  if(!u||u.type!=='cliente')return `<div class="notice">Entre como cliente para avaliar este produto após concluir uma compra.</div>`;
+  if(!eligible)return `<div class="muted small">A avaliação fica disponível para clientes que concluíram a compra deste produto.</div>`;
+  return `<div style="margin-top:18px"><h3>Deixe sua avaliação</h3><div class="two-col"><div class="field"><label>Nota</label><select class="control" id="review-rating"><option value="5">5 estrelas</option><option value="4">4 estrelas</option><option value="3">3 estrelas</option><option value="2">2 estrelas</option><option value="1">1 estrela</option></select></div><div class="field"><label>Comentário</label><input class="control" id="review-comment" placeholder="Conte como foi sua experiência"></div></div><button class="btn btn-primary btn-small" onclick="submitReview('${p.id}')">Enviar avaliação</button></div>`;
+}
+function submitReview(pid){const u=currentUser();if(!u||u.type!=='cliente')return;const comment=document.getElementById('review-comment').value.trim();if(!comment)return toast('Escreva um comentário.');db.reviews.push({id:uid(),productId:pid,clientId:u.id,clientName:u.name,rating:Number(document.getElementById('review-rating').value),comment});saveDB();toast('Avaliação enviada!');render()}
+function storePage(){
+  const s=sellerOf(selectedSeller);if(!s)return `<button class="back" onclick="go('home')">← Voltar</button><div class="empty">Loja não encontrada.</div>`;
+  const products=db.products.filter(p=>p.sellerId===s.id&&p.active);
+  return `<button class="back" onclick="go('home')">← Voltar para a vitrine</button><div class="panel"><div class="seller-card" style="border:0;box-shadow:none"><div class="avatar" style="width:72px;height:72px;font-size:2rem">${esc(s.storeName.charAt(0).toUpperCase())}</div><div><div class="eyebrow" style="color:var(--green)">Loja de vendedor</div><h1 style="margin:4px 0">${esc(s.storeName)}</h1><div class="muted small">${esc(s.region)} · ${esc(s.phone||'')}</div><p class="muted">${esc(s.storeDescription||'')}</p></div></div></div>
+  <div class="section-head"><div><h2>Produtos desta loja</h2><span class="muted small">${products.length} anúncio(s)</span></div></div><div class="grid">${productCards(products)}</div>`;
+}
+function addToCart(pid,qty=1){
+  const p=db.products.find(x=>x.id===pid),u=currentUser();
+  if(!p||!p.active)return toast('Produto indisponível.');
+  if(u?.type==='vendedor')return toast('Contas de vendedor não podem realizar compras.');
+  const n=Number(qty)||1, current=Number(db.cart[pid]||0);
+  if(current+n>p.stock)return toast('Quantidade maior que o estoque disponível.');
+  db.cart[pid]=current+n;saveDB();updateNav();toast('Produto adicionado ao carrinho!');
+}
+function cartPage(){
+  const items=Object.entries(db.cart||{}).map(([id,q])=>({p:db.products.find(p=>p.id===id),q:Number(q)})).filter(x=>x.p&&x.q>0);
+  if(!items.length)return `<div class="section-head"><div><h2>Seu carrinho</h2><p class="muted">Os produtos que você adicionar aparecerão aqui.</p></div></div><div class="empty"><div class="emoji">🛒</div><b>Seu carrinho está vazio.</b><p>Explore a vitrine e encontre seus mariscos.</p><button class="btn btn-primary" onclick="go('home')">Ver produtos</button></div>`;
+  const groups={};items.forEach(x=>(groups[x.p.sellerId]??=[]).push(x));
+  const u=currentUser();
+  return `<div class="section-head"><div><h2>Seu carrinho</h2><p class="muted">Os pedidos são separados por vendedor.</p></div></div>
+  ${Object.entries(groups).map(([sid,arr])=>{const s=sellerOf(sid),total=arr.reduce((a,x)=>a+x.p.price*x.q,0);
+    return `<section class="panel"><div class="panel-head"><div><h3>${esc(s?.storeName||'Vendedor')}</h3><span class="muted small">${esc(s?.region||'')}</span></div><b>${money(total)}</b></div>
+    ${arr.map(x=>`<div class="cart-row"><div><b>${esc(x.p.name.trim())}</b><div class="muted small">${money(x.p.price)} / ${esc(x.p.unit)} · Estoque: ${x.p.stock}</div></div><div class="qty"><button onclick="cartQty('${x.p.id}',-1)">−</button><b>${x.q}</b><button onclick="cartQty('${x.p.id}',1)">+</button><button class="btn btn-danger btn-small" onclick="removeCart('${x.p.id}')">Remover</button></div></div>`).join('')}
+    <div class="cart-total"><span>Total deste vendedor</span><span>${money(total)}</span></div>
+    <div class="two-col"><div class="field"><label>Forma de recebimento</label><select class="control" id="method-${sid}"><option value="retirada">Retirada combinada com vendedor</option><option value="entrega">Entrega pelo vendedor</option></select></div><div class="field"><label>Observação (opcional)</label><input class="control" id="note-${sid}" placeholder="Ex.: melhor horário para receber"></div></div>
+    <button class="btn btn-primary" onclick="checkout('${sid}')">Confirmar pedido · ${money(total)}</button></section>`;
+  }).join('')}
+  ${!u?`<div class="notice">Você pode montar o carrinho sem entrar, mas precisará cadastrar ou entrar como cliente para confirmar o pedido.</div>`:u.type!=='cliente'?`<div class="notice">Entre com uma conta de cliente para confirmar compras.</div>`:''}`;
+}
+function cartQty(pid,d){const p=db.products.find(x=>x.id===pid);if(!p)return;const n=Number(db.cart[pid]||0)+d;if(n<=0)delete db.cart[pid];else if(n<=p.stock)db.cart[pid]=n;else return toast('Estoque máximo atingido.');saveDB();render()}
+function removeCart(pid){delete db.cart[pid];saveDB();render()}
+function checkout(sid){
+  const u=currentUser();if(!u){toast('Entre ou cadastre-se como cliente.');go('login');return}if(u.type!=='cliente')return toast('Somente clientes podem confirmar pedidos.');
+  const entries=Object.entries(db.cart).map(([id,q])=>({p:db.products.find(p=>p.id===id),q:Number(q)})).filter(x=>x.p&&x.p.sellerId===sid&&x.q>0);
+  if(!entries.length)return toast('Não há itens deste vendedor no carrinho.');
+  for(const x of entries)if(x.q>x.p.stock||!x.p.active)return toast(`Estoque insuficiente para ${x.p.name.trim()}.`);
+  const method=document.getElementById('method-'+sid).value,note=document.getElementById('note-'+sid).value.trim();
+  const order={id:'PED-'+Date.now().toString().slice(-7),clientId:u.id,sellerId:sid,items:entries.map(x=>({productId:x.p.id,name:x.p.name.trim(),price:x.p.price,qty:x.q,unit:x.p.unit})),total:entries.reduce((a,x)=>a+x.p.price*x.q,0),method,note,status:'pendente',createdAt:new Date().toISOString()};
+  entries.forEach(x=>{x.p.stock-=x.q;delete db.cart[x.p.id]});db.orders.push(order);saveDB();toast('Pedido enviado ao vendedor!');go('account');
+}
+function loginPage(){return `<div class="auth-wrap"><div class="auth-logo"><div class="brand-mark" style="margin:auto;width:54px;height:54px;font-size:26px">🐚</div><h1>Bem-vindo de volta</h1><p class="muted">Entre para acessar sua conta no Mariscou.</p></div><section class="panel">
+  <form onsubmit="login(event)"><div class="field"><label>E-mail</label><input class="control" type="email" id="login-email" required placeholder="seu@email.com"></div><div class="field"><label>Senha</label><input class="control" type="password" id="login-password" required placeholder="Sua senha"></div><button class="btn btn-primary" style="width:100%">Entrar</button></form>
+  <p class="muted small" style="text-align:center;margin:18px 0 0">Ainda não tem conta? <a href="#" onclick="go('register');return false" style="color:var(--green);font-weight:800">Cadastre-se</a></p>
+  </section><div class="notice"><b>Contas para demonstração</b><br>Cliente: cliente@mariscou.com / 123456<br>Vendedor: lucia@mariscou.com / 123456</div></div>`}
+function login(e){e.preventDefault();const email=document.getElementById('login-email').value.trim().toLowerCase(),pass=document.getElementById('login-password').value;const u=db.users.find(x=>x.email.toLowerCase()===email&&x.password===pass);if(!u)return toast('E-mail ou senha incorretos.');db.session=u.id;saveDB();toast('Login realizado!');go(u.type==='vendedor'?'seller':'account')}
+function registerPage(){return `<div class="auth-wrap"><div class="auth-logo"><div class="eyebrow" style="color:var(--green)">Faça parte</div><h1>Crie sua conta</h1><p class="muted">Escolha como deseja utilizar o Mariscou.</p></div><section class="panel">
+  <div class="field"><label>Tipo de conta</label><div class="radio-cards">
+    <label class="radio-card ${authType==='cliente'?'selected':''}" onclick="setAuthType('cliente')"><input type="radio" name="type" ${authType==='cliente'?'checked':''}> <b>🛍️ Sou cliente</b><div class="small muted">Quero encontrar mariscos e fazer pedidos.</div></label>
+    <label class="radio-card ${authType==='vendedor'?'selected':''}" onclick="setAuthType('vendedor')"><input type="radio" name="type" ${authType==='vendedor'?'checked':''}> <b>🧺 Sou vendedor</b><div class="small muted">Quero divulgar produtos e receber pedidos.</div></label>
+  </div></div>
+  <form onsubmit="register(event)">
+    <div class="field"><label>Nome completo</label><input class="control" id="reg-name" required maxlength="90" placeholder="Seu nome"></div>
+    <div class="field"><label>E-mail</label><input class="control" id="reg-email" type="email" required placeholder="seu@email.com"></div>
+    <div class="field"><label>Telefone</label><input class="control" id="reg-phone" required placeholder="(00) 00000-0000"></div>
+    <div class="field"><label>Município / região</label><input class="control" id="reg-region" required placeholder="Ex.: Santo Amaro"></div>
+    <div id="client-extra" class="${authType==='cliente'?'':'hidden'}"><div class="field"><label>Endereço (opcional)</label><input class="control" id="reg-address" placeholder="Bairro, rua ou ponto de referência"></div></div>
+    <div id="seller-extra" class="${authType==='vendedor'?'':'hidden'}"><div class="field"><label>Nome da loja</label><input class="control" id="reg-store" placeholder="Como sua loja será identificada"></div><div class="field"><label>Descrição da loja</label><textarea class="control" id="reg-description" placeholder="Conte um pouco sobre seus produtos"></textarea></div></div>
+    <div class="field"><label>Senha (mínimo 6 caracteres)</label><input class="control" type="password" id="reg-password" minlength="6" required></div>
+    <button class="btn btn-primary" style="width:100%">Criar conta</button>
+  </form></section><p class="muted small" style="text-align:center">Já possui conta? <a href="#" onclick="go('login');return false" style="color:var(--green);font-weight:800">Entrar</a></p></div>`}
+function setAuthType(t){authType=t;render()}
+function register(e){
+  e.preventDefault();const email=document.getElementById('reg-email').value.trim().toLowerCase();if(db.users.some(u=>u.email.toLowerCase()===email))return toast('Este e-mail já está cadastrado.');
+  const name=document.getElementById('reg-name').value.trim(),phone=document.getElementById('reg-phone').value.trim(),region=document.getElementById('reg-region').value.trim(),password=document.getElementById('reg-password').value;
+  const u={id:uid(),name,email,phone,region,password,type:authType};
+  if(authType==='cliente')u.address=document.getElementById('reg-address').value.trim();
+  else {u.storeName=document.getElementById('reg-store').value.trim();u.storeDescription=document.getElementById('reg-description').value.trim();if(!u.storeName)return toast('Informe o nome da loja.')}
+  db.users.push(u);db.session=u.id;saveDB();toast('Conta criada com sucesso!');go(authType==='vendedor'?'seller':'account');
+}
+function accountPage(){
+  if(!requireRole('cliente'))return `<div class="empty">Redirecionando...</div>`;
+  const u=currentUser(),orders=db.orders.filter(o=>o.clientId===u.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  return `<div class="section-head"><div><div class="eyebrow" style="color:var(--green)">Área do cliente</div><h2>Minha conta</h2><p class="muted">Gerencie seus dados e acompanhe suas compras.</p></div></div>
+  <div class="tabs"><button class="${accountTab==='profile'?'active':''}" onclick="accountTab='profile';render()">Meu perfil</button><button class="${accountTab==='orders'?'active':''}" onclick="accountTab='orders';render()">Minhas compras (${orders.length})</button></div>
+  ${accountTab==='profile'?`<section class="panel"><h3>Dados pessoais</h3><form onsubmit="saveClientProfile(event)"><div class="two-col"><div class="field"><label>Nome</label><input class="control" id="profile-name" value="${esc(u.name)}" required></div><div class="field"><label>E-mail</label><input class="control" value="${esc(u.email)}" disabled></div><div class="field"><label>Telefone</label><input class="control" id="profile-phone" value="${esc(u.phone||'')}"></div><div class="field"><label>Município / região</label><input class="control" id="profile-region" value="${esc(u.region||'')}"></div></div><div class="field"><label>Endereço</label><input class="control" id="profile-address" value="${esc(u.address||'')}"></div><button class="btn btn-primary">Salvar alterações</button></form></section>`:
+  orders.length?orders.map(o=>orderCard(o,'client')).join(''):`<div class="empty"><div class="emoji">📦</div><b>Você ainda não realizou compras.</b><p>Quando fizer um pedido, poderá acompanhá-lo por aqui.</p><button class="btn btn-primary" onclick="go('home')">Explorar produtos</button></div>`}`;
+}
+function saveClientProfile(e){e.preventDefault();const u=currentUser();u.name=document.getElementById('profile-name').value.trim();u.phone=document.getElementById('profile-phone').value.trim();u.region=document.getElementById('profile-region').value.trim();u.address=document.getElementById('profile-address').value.trim();saveDB();toast('Perfil atualizado!');render()}
+function orderCard(o,mode){
+  const s=sellerOf(o.sellerId),c=db.users.find(u=>u.id===o.clientId);
+  const statusLabel={pendente:'Aguardando vendedor',confirmado:'Confirmado',em_preparacao:'Em preparação',concluido:'Concluído',cancelado:'Cancelado'};
+  const statusClass={pendente:'pending',confirmado:'confirmed',em_preparacao:'confirmed',concluido:'done',cancelado:'cancelled'};
+  return `<section class="panel"><div class="panel-head"><div><b>Pedido ${esc(o.id)}</b><div class="muted small">${new Date(o.createdAt).toLocaleString('pt-BR')} · ${mode==='client'?'Loja: '+esc(s?.storeName||'Vendedor'):'Cliente: '+esc(c?.name||'Cliente')}</div></div><span class="pill ${statusClass[o.status]||''}">${statusLabel[o.status]||o.status}</span></div>
+  <div class="small">${o.items.map(i=>`${esc(i.qty)} ${esc(i.unit)} × ${esc(i.name)} (${money(i.price)})`).join('<br>')}</div>
+  <div class="cart-total"><span>Total</span><span>${money(o.total)}</span></div>
+  <div class="muted small">Recebimento: <b>${o.method==='entrega'?'Entrega pelo vendedor':'Retirada combinada'}</b>${o.note?' · Observação: '+esc(o.note):''}</div>
+  ${mode==='seller'?`<div class="field" style="margin-top:14px"><label>Atualizar situação</label><div style="display:flex;gap:8px;flex-wrap:wrap"><select class="control" style="max-width:230px" id="status-${o.id}"><option value="pendente" ${o.status==='pendente'?'selected':''}>Pendente</option><option value="confirmado" ${o.status==='confirmado'?'selected':''}>Confirmado</option><option value="em_preparacao" ${o.status==='em_preparacao'?'selected':''}>Em preparação</option><option value="concluido" ${o.status==='concluido'?'selected':''}>Concluído</option><option value="cancelado" ${o.status==='cancelado'?'selected':''}>Cancelado</option></select><button class="btn btn-primary btn-small" onclick="updateOrder('${o.id}')">Salvar status</button></div></div>`:''}
+  </section>`;
+}
+function updateOrder(id){const u=currentUser(),o=db.orders.find(x=>x.id===id&&x.sellerId===u.id);if(!o)return toast('Pedido não encontrado.');o.status=document.getElementById('status-'+id).value;saveDB();toast('Situação do pedido atualizada.');render()}
+function sellerPage(){
+  if(!requireRole('vendedor'))return `<div class="empty">Redirecionando...</div>`;
+  const u=currentUser(),products=db.products.filter(p=>p.sellerId===u.id),orders=db.orders.filter(o=>o.sellerId===u.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const sales=orders.filter(o=>o.status!=='cancelado').reduce((a,o)=>a+o.total,0),pending=orders.filter(o=>o.status==='pendente').length;
+  return `<div class="section-head"><div><div class="eyebrow" style="color:var(--green)">Área do vendedor</div><h2>Painel da minha loja</h2><p class="muted">Gerencie seus anúncios, estoque e pedidos.</p></div><button class="btn btn-primary" onclick="sellerTab='products';render();document.getElementById('product-form')?.scrollIntoView({behavior:'smooth'})">＋ Novo produto</button></div>
+  <div class="three-col" style="margin-bottom:20px"><div class="stat"><strong>${products.length}</strong><span>Produtos cadastrados</span></div><div class="stat"><strong>${pending}</strong><span>Pedidos pendentes</span></div><div class="stat"><strong>${money(sales)}</strong><span>Valor dos pedidos não cancelados</span></div></div>
+  <div class="tabs"><button class="${sellerTab==='products'?'active':''}" onclick="sellerTab='products';render()">Meus produtos</button><button class="${sellerTab==='orders'?'active':''}" onclick="sellerTab='orders';render()">Pedidos (${orders.length})</button><button class="${sellerTab==='store'?'active':''}" onclick="sellerTab='store';render()">Dados da loja</button></div>
+  ${sellerTab==='products'?sellerProducts(products):sellerTab==='orders'?(orders.length?orders.map(o=>orderCard(o,'seller')).join(''):`<div class="empty"><div class="emoji">📦</div><b>Nenhum pedido recebido ainda.</b></div>`):sellerStoreForm(u)}`;
+}
+function sellerProducts(products){
+  return `<section class="panel"><div class="panel-head"><div><h3>Produtos cadastrados</h3><span class="muted small">Somente você pode editar os anúncios da sua loja.</span></div></div>
+  ${products.length?`<div class="table-wrap"><table><thead><tr><th>Produto</th><th>Preço</th><th>Estoque</th><th>Situação</th><th>Ações</th></tr></thead><tbody>${products.map(p=>`<tr><td><b>${esc(p.name.trim())}</b><div class="muted tiny">${esc(p.region)}</div></td><td>${money(p.price)} / ${esc(p.unit)}</td><td>${p.stock} ${esc(p.unit)}</td><td><span class="pill ${p.active?'done':'cancelled'}">${p.active?'Ativo':'Pausado'}</span></td><td><button class="btn btn-outline btn-small" onclick="editProduct('${p.id}')">Editar</button> <button class="btn btn-soft btn-small" onclick="toggleProduct('${p.id}')">${p.active?'Pausar':'Ativar'}</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Você ainda não cadastrou produtos.</div>`}
+  </section><section class="panel" id="product-form"><h3 id="product-form-title">Cadastrar produto</h3><form onsubmit="saveProduct(event)"><input type="hidden" id="edit-product-id"><div class="two-col"><div class="field"><label>Nome do marisco</label><input class="control" id="prod-name" required placeholder="Ex.: Sururu"></div><div class="field"><label>Categoria / unidade de venda</label><select class="control" id="prod-unit"><option>kg</option><option>dúzia</option><option>unidade</option><option>porção</option></select></div><div class="field"><label>Preço (R$)</label><input class="control" type="number" id="prod-price" min="0.01" step="0.01" required></div><div class="field"><label>Quantidade em estoque</label><input class="control" type="number" id="prod-stock" min="0" step="1" required></div><div class="field"><label>Município / região</label><input class="control" id="prod-region" required value="${esc(currentUser().region||'')}"></div><div class="field"><label>Emoji ilustrativo</label><select class="control" id="prod-emoji"><option value="🦪">🦪 Marisco</option><option value="🐚">🐚 Concha</option><option value="🦀">🦀 Crustáceo</option><option value="🦐">🦐 Camarão</option><option value="🐟">🐟 Peixe</option></select></div></div><div class="field"><label>Descrição</label><textarea class="control" id="prod-description" required placeholder="Descreva o produto, sua condição e informações importantes."></textarea></div><div style="display:flex;gap:8px"><button class="btn btn-primary" id="prod-submit">Salvar produto</button><button type="button" class="btn btn-outline hidden" id="prod-cancel" onclick="resetProductForm()">Cancelar edição</button></div></form></section>`;
+}
+function saveProduct(e){
+  e.preventDefault();const u=currentUser(),id=document.getElementById('edit-product-id').value;
+  const data={sellerId:u.id,name:document.getElementById('prod-name').value.trim(),unit:document.getElementById('prod-unit').value,price:Number(document.getElementById('prod-price').value),stock:Number(document.getElementById('prod-stock').value),region:document.getElementById('prod-region').value.trim(),emoji:document.getElementById('prod-emoji').value,description:document.getElementById('prod-description').value.trim(),active:true};
+  if(!data.name||data.price<=0||data.stock<0||!data.region||!data.description)return toast('Confira os campos do produto.');
+  if(id){const p=db.products.find(x=>x.id===id&&x.sellerId===u.id);if(!p)return toast('Produto não encontrado.');Object.assign(p,data)}else db.products.push({id:uid(),...data});
+  saveDB();toast(id?'Produto atualizado!':'Produto cadastrado!');sellerTab='products';render();
+}
+function editProduct(id){
+  const u=currentUser(),p=db.products.find(x=>x.id===id&&x.sellerId===u.id);if(!p)return;
+  document.getElementById('product-form-title').textContent='Editar produto';document.getElementById('edit-product-id').value=p.id;
+  document.getElementById('prod-name').value=p.name.trim();document.getElementById('prod-unit').value=p.unit;document.getElementById('prod-price').value=p.price;document.getElementById('prod-stock').value=p.stock;document.getElementById('prod-region').value=p.region;document.getElementById('prod-emoji').value=p.emoji;document.getElementById('prod-description').value=p.description;
+  document.getElementById('prod-submit').textContent='Salvar alterações';document.getElementById('prod-cancel').classList.remove('hidden');document.getElementById('product-form').scrollIntoView({behavior:'smooth'});
+}
+function resetProductForm(){document.getElementById('edit-product-id').value='';document.getElementById('product-form-title').textContent='Cadastrar produto';document.getElementById('prod-submit').textContent='Salvar produto';document.getElementById('prod-cancel').classList.add('hidden');document.querySelector('#product-form form').reset();document.getElementById('prod-region').value=currentUser().region||''}
+function toggleProduct(id){const p=db.products.find(x=>x.id===id&&x.sellerId===currentUser().id);if(!p)return;p.active=!p.active;saveDB();render();toast(p.active?'Produto ativado.':'Produto pausado.')}
+function sellerStoreForm(u){return `<section class="panel"><h3>Informações da loja</h3><form onsubmit="saveStore(event)"><div class="field"><label>Nome da loja</label><input class="control" id="store-name" value="${esc(u.storeName||'')}" required></div><div class="field"><label>Descrição</label><textarea class="control" id="store-description">${esc(u.storeDescription||'')}</textarea></div><div class="two-col"><div class="field"><label>Telefone</label><input class="control" id="store-phone" value="${esc(u.phone||'')}"></div><div class="field"><label>Município / região</label><input class="control" id="store-region" value="${esc(u.region||'')}"></div></div><button class="btn btn-primary">Salvar informações</button></form></section>`}
+function saveStore(e){e.preventDefault();const u=currentUser();u.storeName=document.getElementById('store-name').value.trim();u.storeDescription=document.getElementById('store-description').value.trim();u.phone=document.getElementById('store-phone').value.trim();u.region=document.getElementById('store-region').value.trim();saveDB();toast('Dados da loja atualizados!');render()}
+function logout(){db.session=null;saveDB();toast('Você saiu da sua conta.');go('home')}
+
+render();
+</script>
+</body>
+</html>
